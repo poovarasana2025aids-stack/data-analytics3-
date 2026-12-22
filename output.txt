@@ -1,0 +1,90 @@
+=== PYTHON BASICS ===
+Columns: ['Duration', 'Date', 'Pulse', 'Maxpulse', 'Calories']
+Units dict: {'Duration': 'min', 'Pulse': 'bpm', 'Maxpulse': 'bpm', 'Calories': 'kcal'}
+Numeric columns tuple: ('Duration', 'Pulse', 'Maxpulse', 'Calories')
+Distinct units set: {'kcal', 'min', 'bpm'}
+Labels: ['Duration (min)', 'Pulse (bpm)', 'Maxpulse (bpm)', 'Calories (kcal)']
+
+=== LOAD AND INSPECT ===
+Shape: (32, 5)
+   Duration          Date  Pulse  Maxpulse  Calories
+0        60  '2020/12/01'    110       130     409.1
+1        60  '2020/12/02'    117       145     479.0
+2        60  '2020/12/03'    103       135     340.0
+3        45  '2020/12/04'    109       175     282.4
+4        45  '2020/12/05'    117       148     406.0 
+
+Duration      int64
+Date            str
+Pulse         int64
+Maxpulse      int64
+Calories    float64
+dtype: object 
+
+Missing values:
+ Duration    0
+Date        1
+Pulse       0
+Maxpulse    0
+Calories    2
+dtype: int64 
+
+Duplicate rows: 1
+
+Column summary (before cleaning):
+  Duration: {'count': 32, 'missing': 0, 'mean': 68.44, 'min': 30.0, 'max': 450.0}
+  Pulse: {'count': 32, 'missing': 0, 'mean': 103.5, 'min': 90.0, 'max': 130.0}
+  Maxpulse: {'count': 32, 'missing': 0, 'mean': 128.5, 'min': 101.0, 'max': 175.0}
+  Calories: {'count': 30, 'missing': 2, 'mean': 304.68, 'min': 195.1, 'max': 479.0}
+
+=== CLEAN ===
+ - Date: removed quotes, parsed '2020/12/01' and '20201226' formats to datetime
+ - Duplicates: removed 1 duplicate row (2020-12-12)
+ - Date: filled 1 missing value by interpolation (2020-12-22)
+ - Duration: corrected 1 outlier 450 -> 45 (typo)
+ - Pulse/Maxpulse: swapped values in 1 row where Pulse > Maxpulse
+ - Calories: filled 2 missing values with the median for the same Duration
+Missing values after cleaning: 0
+
+=== NEW COLUMNS ===
+ Duration       Date  Pulse  Maxpulse  Calories   Weekday  Week  Calories_per_min  Pulse_gap Intensity  Long_session
+       60 2020-12-01    110       130     409.1   Tuesday     1              6.82         20  Moderate          True
+       60 2020-12-02    117       145     479.0 Wednesday     1              7.98         28      Hard          True
+       60 2020-12-03    103       135     340.0  Thursday     1              5.67         32      Hard          True
+       45 2020-12-04    109       175     282.4    Friday     1              6.28         66      Hard         False
+       45 2020-12-05    117       148     406.0  Saturday     1              9.02         31      Hard         False
+
+=== FILTER ROWS ===
+Hard sessions with more than 300 calories: 5
+      Date  Duration  Maxpulse  Calories
+2020-12-02        60       145     479.0
+2020-12-03        60       135     340.0
+2020-12-05        45       148     406.0
+2020-12-07        60       136     374.0
+2020-12-11        60       147     329.3
+
+Sessions of 45 minutes or less: 8
+Weekend sessions: 8
+
+Top 3 sessions by calories per minute:
+       Date  Duration  Calories  Calories_per_min
+2020-12-05        45     406.0              9.02
+2020-12-02        60     479.0              7.98
+2020-12-01        60     409.1              6.82
+
+=== MERGE ===
+ Week  Week_calories  Week_avg_pulse  Sessions
+    1         2590.5           109.7         7
+    2         2022.0           103.4         7
+    3         1988.0            99.1         7
+    4         1965.0           100.4         7
+    5          903.3            98.0         3
+
+=== INTENSITY SUMMARY ===
+           sessions  avg_calories  avg_cal_per_min
+Intensity                                         
+Hard              6        368.45             6.78
+Light             4        258.41             5.07
+Moderate         21        296.40             5.29
+
+Saved: data_clean.csv, dashboard.png
